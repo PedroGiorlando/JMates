@@ -1,0 +1,90 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const NAV = [
+  { href: '/catalogo', label: 'Tienda' },
+  { href: '/arma-tu-kit', label: 'Armá tu kit' },
+  { href: '/#envios', label: 'Envíos' },
+  { href: '/#preguntas', label: 'Preguntas' },
+];
+const path = Astro.url.pathname;
+---
+<div class="announce">
+  <div class="container">
+    <Icon name="truck" size={16} />
+    <span>Envíos a todo el país desde Mendoza · Pagá con Mercado Pago, también en cuotas</span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container bar">
+    <Logo id="logo-header" />
+
+    <nav class="nav" id="nav" aria-label="Principal">
+      {NAV.map((n) => (
+        <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="actions">
+      <a href="/carrito" class="cart" aria-label="Ver carrito">
+        <Icon name="bag" size={22} />
+        <span class="count" data-cart-count hidden>0</span>
+      </a>
+      <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Abrir menú" data-menu>
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .announce { background: var(--verde-950); color: var(--verde-100); font-size: 0.8rem; }
+  .announce .container { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; text-align: center; }
+
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245, 240, 230, 0.88);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    backdrop-filter: saturate(140%) blur(12px);
+    border-bottom: 1px solid var(--linea);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--header-h); }
+
+  .nav { display: none; gap: 32px; font-weight: 500; font-size: 0.95rem; }
+  .nav a { text-decoration: none; padding: 6px 0; border-bottom: 1.5px solid transparent; transition: border-color 0.2s ease, color 0.2s ease; }
+  .nav a:hover, .nav a[aria-current='page'] { border-color: var(--cobre); }
+
+  .actions { display: flex; align-items: center; gap: 4px; }
+  .cart, .menu-btn {
+    position: relative; display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 999px;
+    background: none; border: 0; text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .cart:hover, .menu-btn:hover { background: rgba(28, 28, 23, 0.06); }
+  .count {
+    position: absolute; top: 3px; right: 1px;
+    min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+    background: var(--cobre); color: #fff;
+    font-size: 0.7rem; font-weight: 700; line-height: 19px; text-align: center;
+  }
+  .count[hidden] { display: none; }
+
+  @media (min-width: 900px) {
+    .nav { display: flex; }
+    .menu-btn { display: none; }
+  }
+  /* Menú mobile: panel bajo el header */
+  @media (max-width: 899px) {
+    .nav.open {
+      display: flex; flex-direction: column; gap: 0;
+      position: absolute; left: 0; right: 0; top: 100%;
+      background: var(--crema); border-bottom: 1px solid var(--linea);
+      padding: 8px 20px 20px;
+      box-shadow: 0 24px 30px -24px rgba(0, 0, 0, 0.3);
+    }
+    .nav.open a { padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 1.05rem; }
+  }
+</style>

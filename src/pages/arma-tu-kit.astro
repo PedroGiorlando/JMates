@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { products, kit, KIT_CATS, categoryOf, fmt, img } from '../lib/data.js';
+
+const groups = KIT_CATS.map((c, i) => ({
+  cat: c,
+  label: categoryOf(c).singular,
+  step: kit.pasos?.[c] || `${i + 1}. Elegí tu ${categoryOf(c).singular.toLowerCase()}`,
+  items: products.filter((p) => p.category === c && p.inKit !== false),
+}));
+---
+<Base title={kit.title} description="Armá tu kit de mate a medida: elegí mate, bombilla y yerba, y pagá con Mercado Pago." hideWa>
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow"><Icon name="box" size={16} /> A tu medida</p>
+      <h1>{kit.title}</h1>
+      <p class="muted intro">{kit.intro}</p>
+      {kit.discount > 0 && <p class="badge">{kit.discount}% off llevando el kit completo</p>}
+    </div>
+  </section>
+
+  <div class="container layout">
+    <div class="steps">
+      {groups.map((g) => (
+        <section class="step" aria-labelledby={`step-${g.cat}`}>
+          <h2 id={`step-${g.cat}`}>{g.step}</h2>
+          <div class="opts" role="group" aria-labelledby={`step-${g.cat}`}>
+            {g.items.map((p) => (
+              <button type="button" class="opt" data-cat={g.cat} data-id={p.id} aria-pressed="false">
+                <span class="opt-img">
+                  {p.image ? <img src={img(p.image)} alt="" loading="lazy" width="300" height="300" /> : <Icon name="leaf" size={28} />}
+                  <span class="tick"><Icon name="check" size={16} /></span>
+                </span>
+                <span class="opt-name">{p.name}</span>
+                <span class="price">{fmt(p.price)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <aside class="summary" id="resumen" aria-labelledby="sum-title">
+      <h2 id="sum-title">Tu kit</h2>
+      <ul class="slots">
+        {groups.map((g) => (
+          <li class="slot" data-slot={g.cat} data-empty={`Elegí tu ${g.label.toLowerCase()}`}>
+            <span class="slot-img"><img alt="" hidden width="56" height="56" /><span>{g.label[0]}</span></span>
+            <span class="slot-txt">
+              <small>{g.label}</small>
+              <strong data-slot-name>Elegí tu {g.label.toLowerCase()}</strong>
+            </span>
+            <span class="price" data-slot-price></span>
+          </li>
+        ))}
+      </ul>
+
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd class="price" data-subtotal>$ 0</dd></div>
+        {kit.discount > 0 && <div class="off"><dt>Descuento kit ({kit.discount}%)</dt><dd class="price" data-discount>—</dd></div>}
+        <div class="total"><dt>Total</dt><dd class="price" data-total>$ 0</dd></div>
+      </dl>
+
+      <button type="button" class="btn btn-primary btn-block" data-kit-add disabled>
+        <Icon name="bag" size={18} /> Agregar kit al carrito
+      </button>
+      <p class="hint" data-hint aria-live="polite">Elegí un producto de cada paso.</p>
+      <a class="wa" data-kit-wa target="_blank" rel="noopener" href="#">¿Preferís consultarlo? Escribinos por WhatsApp</a>
+    </aside>
+  </div>
+
+  <div class="mbar" aria-hidden="true">
+    <span><strong data-m-count>0/3</strong> elegidos · <span class="price" data-m-total>$ 0</span></span>
+    <button type="button" class="btn btn-primary btn-sm" data-kit-add tabindex="-1" disabled>Agregar</button>
+  </div>
+</Base>
+
+<script>
+  import { add, productById, fmt, kitPrice, data, toast, waLink } from '../scripts/cart.js';
+
+  const CATS = ['mate', 'bombilla', 'yerba'];
+  const pct = data().kitDiscount;
+  const sel = {};
+  const $ = (s) => document.querySelector(s);
+  const label = (c) => document.querySelector(`[data-slot="${c}"] small`).textContent.toLowerCase();
+
+  // Preselección desde la URL (?mate=id&bombilla=id&yerba=id), ej. desde la ficha de producto.
+  const qs = new URLSearchParams(location.search);
+  CATS.forEach((c) => {
+    const p = productById(qs.get(c));
+    if (p && p.category === c && p.inKit) sel[c] = p.id;
+  });
+
+  function render() {
+    CATS.forEach((c) => {
+      document.querySelectorAll(`.opt[data-cat="${c}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === sel[c])));
+      const slot = $(`[data-slot="${c}"]`);
+      const p = productById(sel[c]);
+      const im = slot.querySelector('img');
+      slot.classList.toggle('filled', !!p);
+      slot.querySelector('[data-slot-name]').textContent = p ? p.name : slot.dataset.empty;
+      slot.querySelector('[data-slot-price]').textContent = p ? fmt(p.price) : '';
+      if (p?.image) im.src = p.image;
+      im.hidden = !p?.image;
+    });
+
+    const parts = CATS.map((c) => productById(sel[c])).filter(Boolean);
+    const complete = parts.length === CATS.length;
+    const sum = parts.reduce((s, p) => s + p.price, 0);
+    const total = complete ? kitPrice(sum, pct) : sum;
+
+    $('[data-subtotal]').textContent = fmt(sum);
+    const off = $('[data-discount]');
+    if (off) off.textContent = complete ? '− ' + fmt(sum - total) : '—';
+    $('[data-total]').textContent = fmt(total);
+    $('[data-m-count]').textContent = `${parts.length}/3`;
+    $('[data-m-total]').textContent = fmt(total);
+    document.querySelectorAll('[data-kit-add]').forEach((b) => (b.disabled = !complete));
+
+    $('[data-hint]').textContent = complete
+      ? pct > 0 ? `Ahorrás ${fmt(sum - total)} llevando el kit.` : '¡Listo! Tu kit está completo.'
+      : `Te falta elegir: ${CATS.filter((c) => !sel[c]).map(label).join(', ')}.`;
+
+    const lines = parts.map((p) => `- ${p.name} (${fmt(p.price)})`).join('\n');
+    $('[data-kit-wa]').href = waLink(parts.length ? `Hola! Quiero consultar por este kit:\n\n${lines}\n\nTotal: ${fmt(total)}` : 'Hola! Quiero armar un kit de mate');
+  }
+
+  document.querySelectorAll('.opt').forEach((b) =>
+    b.addEventListener('click', () => {
+      sel[b.dataset.cat] = b.dataset.id;
+      render();
+    }),
+  );
+  document.querySelectorAll('[data-kit-add]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (CATS.some((c) => !sel[c])) return;
+      add({ kit: { mate: sel.mate, bombilla: sel.bombilla, yerba: sel.yerba }, qty: 1 });
+      toast('Kit agregado al carrito', { href: '/carrito', label: 'Ver carrito' });
+    }),
+  );
+  render();
+</script>
+
+<style>
+  .page-head { padding: 56px 0 24px; }
+  .page-head h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 12px 0; }
+  .intro { max-width: 36rem; }
+  .page-head .badge { margin-top: 16px; }
+
+  .layout { display: grid; gap: 40px; padding-bottom: 120px; }
+  .steps { display: grid; gap: 48px; }
+  .step h2 { font-size: 1.5rem; margin-bottom: 16px; }
+  .opts { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+  .opt {
+    display: grid; gap: 8px; text-align: left;
+    padding: 10px 10px 14px; border-radius: var(--radius);
+    background: var(--papel); border: 1.5px solid var(--linea);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .opt:hover { border-color: rgba(176, 98, 58, 0.55); }
+  .opt[aria-pressed='true'] { border-color: var(--cobre); box-shadow: 0 0 0 1px var(--cobre), var(--shadow); }
+  .opt-img { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--arena); color: var(--verde-300); }
+  .opt-img img { width: 100%; height: 100%; object-fit: cover; }
+  .tick {
+    position: absolute; top: 8px; right: 8px;
+    width: 28px; height: 28px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--cobre); color: #fff;
+    opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .opt[aria-pressed='true'] .tick { opacity: 1; transform: scale(1); }
+  .opt-name { font-weight: 600; line-height: 1.3; padding: 0 4px; }
+  .opt .price { padding: 0 4px; color: var(--tinta-2); }
+
+  .summary {
+    padding: 24px; border-radius: var(--radius-lg);
+    background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--shadow);
+    display: grid; gap: 18px; align-content: start;
+  }
+  .summary h2 { font-size: 1.6rem; }
+  .slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .slot { display: flex; align-items: center; gap: 12px; }
+  .slot-img {
+    position: relative; width: 56px; height: 56px; flex: none; border-radius: 12px; overflow: hidden;
+    display: grid; place-items: center;
+    border: 1.5px dashed var(--linea); color: var(--tinta-2); font-family: var(--font-display); font-size: 1.2rem;
+  }
+  .slot-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .slot.filled .slot-img { border-style: solid; border-color: transparent; }
+  .slot-txt { flex: 1; display: grid; line-height: 1.3; min-width: 0; }
+  .slot-txt small { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinta-2); }
+  .slot-txt strong { font-weight: 500; color: var(--tinta-2); }
+  .slot.filled .slot-txt strong { font-weight: 600; color: var(--tinta); }
+
+  .totals { margin: 0; padding-top: 16px; border-top: 1px solid var(--linea); display: grid; gap: 8px; }
+  .totals div { display: flex; justify-content: space-between; gap: 12px; }
+  .totals dt { color: var(--tinta-2); }
+  .totals dd { margin: 0; }
+  .off dd, .off dt { color: var(--verde-700); }
+  .total { padding-top: 8px; font-size: 1.25rem; }
+  .total dt { color: var(--tinta); font-weight: 600; }
+  .hint { text-align: center; }
+  .wa { text-align: center; font-size: 0.9rem; color: var(--tinta-2); }
+
+  .mbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    background: var(--papel); border-top: 1px solid var(--linea);
+    box-shadow: 0 -12px 30px -20px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (max-width: 999px) { :global(.toast) { bottom: 88px; } } /* que no tape la barra inferior */
+  @media (min-width: 640px) { .opts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) {
+    .layout { grid-template-columns: 1fr 380px; gap: 56px; align-items: start; }
+    .summary { position: sticky; top: calc(var(--header-h) + 24px); }
+    .mbar { display: none; }
+  }
+</style>

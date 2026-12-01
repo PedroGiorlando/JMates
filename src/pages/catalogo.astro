@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { products, CATEGORIES } from '../lib/data.js';
+const cats = CATEGORIES.filter((c) => products.some((p) => p.category === c.id));
+---
+<Base title="Tienda" description="Mates estilo uruguayo, bombillas, yerbas y combos. Pagá con Mercado Pago y recibí en todo el país.">
+  <section class="page-head">
+    <div class="container">
+      <p class="eyebrow">Tienda</p>
+      <h1>Todo para tu ronda</h1>
+      <p class="muted">Elegidos uno por uno en Mendoza. Sumá al carrito y pagá con Mercado Pago.</p>
+    </div>
+  </section>
+
+  <section class="container shop">
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="chip" data-cat="" aria-pressed="true">Todo</button>
+        {cats.map((c) => <button type="button" class="chip" data-cat={c.id} aria-pressed="false">{c.label}</button>)}
+      </div>
+      <label class="sort">
+        <span class="visually-hidden">Ordenar</span>
+        <select class="input" data-sort>
+          <option value="order">Destacados</option>
+          <option value="asc">Menor precio</option>
+          <option value="desc">Mayor precio</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="muted result" data-result aria-live="polite">{products.length} productos</p>
+    <div class="grid" data-grid>
+      {products.map((p, i) => <ProductCard product={p} index={i} />)}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector('[data-grid]');
+  const chips = [...document.querySelectorAll('[data-cat]')];
+  const sort = document.querySelector('[data-sort]');
+  const result = document.querySelector('[data-result]');
+  const cards = [...grid.children];
+  const valid = new Set(chips.map((c) => c.dataset.cat));
+
+  function apply(cat) {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
+    let shown = 0;
+    cards.forEach((card) => {
+      const on = !cat || card.dataset.category === cat;
+      card.hidden = !on;
+      if (on) shown++;
+    });
+    result.textContent = `${shown} producto${shown === 1 ? '' : 's'}`;
+    const url = new URL(location.href);
+    cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
+    history.replaceState(null, '', url);
+  }
+  function order() {
+    const key = sort.value;
+    const by = (a, b) =>
+      key === 'asc' ? a.dataset.price - b.dataset.price
+      : key === 'desc' ? b.dataset.price - a.dataset.price
+      : a.dataset.order - b.dataset.order;
+    grid.append(...cards.sort(by));
+  }
+
+  chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.cat)));
+  sort.addEventListener('change', order);
+  const initial = new URLSearchParams(location.search).get('cat') || '';
+  apply(valid.has(initial) ? initial : '');
+</script>
+
+<style>
+  .page-head { padding: 56px 0 32px; }
+  .page-head h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: 12px 0 12px; }
+  .shop { padding-bottom: 96px; }
+  .toolbar {
+    position: sticky; top: var(--header-h); z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 0; background: var(--crema); border-bottom: 1px solid var(--linea);
+  }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 40px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--linea); background: transparent; font-weight: 500; font-size: 0.92rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .chip:hover { border-color: var(--tinta); }
+  .chip[aria-pressed='true'] { background: var(--verde-900); border-color: var(--verde-900); color: var(--crema); }
+  .sort .input { min-height: 40px; width: auto; padding-right: 8px; }
+  .result { margin: 20px 0; font-size: 0.9rem; }
+  .grid { display: grid; gap: 32px 16px; grid-template-columns: repeat(2, 1fr); }
+  .grid > :global([hidden]) { display: none !important; } /* la card trae display:flex */
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 48px 24px; } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+</style>

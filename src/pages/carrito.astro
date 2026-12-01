@@ -1,0 +1,233 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { shipping, fmt } from '../lib/data.js';
+const tag = (z) => (z.aConfirmar ? 'A confirmar' : z.cost > 0 ? fmt(z.cost) : 'Sin cargo');
+---
+<Base title="Tu carrito" hideWa>
+  <section class="page-head">
+    <div class="container"><h1>Tu carrito</h1></div>
+  </section>
+
+  <div class="container wrap">
+    <div class="empty" data-empty hidden>
+      <Icon name="bag" size={40} />
+      <h2>Tu carrito está vacío</h2>
+      <p class="muted">Sumá productos desde la tienda o armá tu kit a medida.</p>
+      <div class="empty-actions">
+        <a href="/catalogo" class="btn btn-primary">Ver la tienda</a>
+        <a href="/arma-tu-kit" class="btn btn-ghost">Armá tu kit</a>
+      </div>
+    </div>
+
+    <div class="layout" data-full hidden>
+      <ul class="lines" data-lines aria-label="Productos en el carrito"></ul>
+
+      <form class="checkout" data-checkout novalidate>
+        <h2>Resumen</h2>
+
+        <fieldset>
+          <legend>¿Dónde lo recibís?</legend>
+          <div class="zones">
+            {shipping.zones.map((z, i) => (
+              <label class="zone">
+                <input type="radio" name="zona" value={z.id} checked={i === 0} />
+                <span class="zone-txt">
+                  <strong>{z.label}</strong>
+                  {z.blurb && <small>{z.blurb}{z.dias && ` · ${z.dias}`}</small>}
+                </span>
+                <span class="price">{tag(z)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tus datos</legend>
+          <div class="field">
+            <label for="nombre">Nombre y apellido</label>
+            <input class="input" id="nombre" name="nombre" autocomplete="name" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="tel">WhatsApp</label>
+            <input class="input" id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ej: 261 555 1234" maxlength="20" />
+            <span class="hint">Te escribimos por acá para coordinar la entrega.</span>
+          </div>
+        </fieldset>
+
+        <dl class="totals">
+          <div><dt>Productos</dt><dd class="price" data-subtotal></dd></div>
+          <div><dt>Envío</dt><dd class="price" data-envio></dd></div>
+          <div class="total"><dt>Total</dt><dd class="price" data-total></dd></div>
+        </dl>
+
+        <p class="error" data-error role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block" data-pay>
+          <Icon name="card" size={18} /> Pagar con Mercado Pago
+        </button>
+        <p class="hint center">Completás el pago en Mercado Pago, también en cuotas.</p>
+        <a class="wa" data-wa target="_blank" rel="noopener" href="#">Prefiero coordinar por WhatsApp</a>
+      </form>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { read, describe, setQty, remove, fmt, data, waLink } from '../scripts/cart.js';
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const form = $('[data-checkout]');
+  const zones = data().zones;
+
+  // Saca líneas cuyo producto ya no existe (el catálogo cambió desde que se agregó).
+  read().map((l, i) => (describe(l) ? -1 : i)).filter((i) => i >= 0).reverse().forEach(remove);
+
+  function totals() {
+    const items = read().map((l) => ({ l, d: describe(l) })).filter((x) => x.d);
+    const subtotal = items.reduce((s, x) => s + x.d.unit * x.l.qty, 0);
+    const z = zones.find((z) => z.id === form.zona.value) || zones[0];
+    const envio = z && !z.aConfirmar ? Number(z.cost) || 0 : 0;
+    return { items, subtotal, z, envio, total: subtotal + envio };
+  }
+
+  function render() {
+    const { items, subtotal, z, envio, total } = totals();
+    $('[data-empty]').hidden = items.length > 0;
+    $('[data-full]').hidden = items.length === 0;
+    if (!items.length) return;
+
+    $('[data-lines]').innerHTML = items.map(({ l, d }, i) => `
+      <li class="line">
+        <span class="line-img">${d.image ? `<img src="${esc(d.image)}" alt="" width="96" height="96">` : ''}</span>
+        <div class="line-info">
+          ${d.href ? `<a href="${esc(d.href)}" class="line-title">${esc(d.title)}</a>` : `<span class="line-title">${esc(d.title)}</span>`}
+          ${d.subtitle ? `<span class="line-sub">${esc(d.subtitle)}</span>` : ''}
+          <span class="line-unit">${fmt(d.unit)} c/u</span>
+          <div class="line-actions">
+            <div class="qty" role="group" aria-label="Cantidad">
+              <button type="button" data-dec="${i}" aria-label="Restar uno">−</button>
+              <output>${l.qty}</output>
+              <button type="button" data-inc="${i}" aria-label="Sumar uno">+</button>
+            </div>
+            <button type="button" class="rm" data-rm="${i}">Quitar</button>
+          </div>
+        </div>
+        <span class="price line-total">${fmt(d.unit * l.qty)}</span>
+      </li>`).join('');
+
+    $('[data-subtotal]').textContent = fmt(subtotal);
+    $('[data-envio]').textContent = z?.aConfirmar ? 'A confirmar' : envio ? fmt(envio) : 'Sin cargo';
+    $('[data-total]').textContent = fmt(total);
+
+    const lines = items.map(({ l, d }) => `- ${l.qty}× ${d.title}${d.subtitle ? ` (${d.subtitle})` : ''}: ${fmt(d.unit * l.qty)}`).join('\n');
+    $('[data-wa]').href = waLink(`Hola! Quiero hacer este pedido:\n\n${lines}\n\nEnvío: ${z?.label}\nTotal: ${fmt(total)}`);
+  }
+
+  // Los índices de data-* coinciden con read() porque ya se podaron las líneas inválidas.
+  $('[data-lines]').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const lines = read();
+    if (b.dataset.inc) setQty(+b.dataset.inc, lines[+b.dataset.inc].qty + 1);
+    if (b.dataset.dec) setQty(+b.dataset.dec, lines[+b.dataset.dec].qty - 1);
+    if (b.dataset.rm) remove(+b.dataset.rm);
+  });
+  form.addEventListener('change', (e) => e.target.name === 'zona' && render());
+  document.addEventListener('cart:change', render);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('[data-error]');
+    const btn = $('[data-pay]');
+    const nombre = form.nombre.value.trim();
+    const tel = form.tel.value.trim();
+    err.textContent = '';
+    if (!nombre) { err.textContent = 'Completá tu nombre para continuar.'; form.nombre.focus(); return; }
+    if (tel.replace(/\D/g, '').length < 8) { err.textContent = 'Revisá tu WhatsApp: tiene que tener código de área y número.'; form.tel.focus(); return; }
+
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Redirigiendo a Mercado Pago…';
+    try {
+      const lineas = read().map((l) => (l.kit ? { kit: l.kit, qty: l.qty } : { id: l.id, qty: l.qty }));
+      const r = await fetch('/api/create-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lineas, zona: form.zona.value, comprador: { nombre, tel } }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.init_point) throw new Error(j.error || 'No pudimos iniciar el pago');
+      location.href = j.init_point;
+    } catch (ex) {
+      err.textContent = `${ex.message}. Probá de nuevo o escribinos por WhatsApp.`;
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  });
+
+  render();
+</script>
+
+<style>
+  .page-head { padding: 48px 0 24px; }
+  .page-head h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); }
+  .wrap { padding-bottom: 96px; }
+
+  .empty { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 64px 20px; color: var(--cobre); }
+  .empty h2 { color: var(--tinta); font-size: 1.8rem; }
+  .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+
+  .layout { display: grid; gap: 32px; }
+  .lines { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+  .lines :global(.line) { display: grid; grid-template-columns: 80px 1fr auto; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--linea); }
+  .lines :global(.line-img) { width: 80px; height: 80px; border-radius: 12px; overflow: hidden; background: var(--arena); }
+  .lines :global(.line-img img) { width: 100%; height: 100%; object-fit: cover; }
+  .lines :global(.line-info) { display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .lines :global(.line-title) { font-weight: 600; text-decoration: none; }
+  .lines :global(a.line-title:hover) { text-decoration: underline; }
+  .lines :global(.line-sub), .lines :global(.line-unit) { font-size: 0.85rem; color: var(--tinta-2); }
+  .lines :global(.line-actions) { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .lines :global(.qty) { display: flex; align-items: center; border: 1px solid var(--linea); border-radius: 999px; background: #fff; }
+  .lines :global(.qty button) { width: 40px; height: 40px; border: 0; background: none; border-radius: 999px; font-size: 1.1rem; }
+  .lines :global(.qty output) { min-width: 22px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lines :global(.rm) { background: none; border: 0; padding: 10px 0; font-size: 0.875rem; color: var(--tinta-2); text-decoration: underline; text-underline-offset: 3px; }
+  .lines :global(.line-total) { white-space: nowrap; }
+
+  .checkout {
+    padding: 24px; border-radius: var(--radius-lg);
+    background: var(--papel); border: 1px solid var(--linea); box-shadow: var(--shadow);
+    display: grid; gap: 22px; align-content: start;
+  }
+  .checkout h2 { font-size: 1.6rem; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; }
+  legend { font-weight: 600; margin-bottom: 12px; padding: 0; }
+  .zones { display: grid; gap: 8px; }
+  .zone {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--linea); background: #fff;
+    cursor: pointer; transition: border-color 0.2s ease;
+  }
+  .zone:has(input:checked) { border-color: var(--cobre); }
+  .zone input { accent-color: var(--cobre); width: 18px; height: 18px; flex: none; }
+  .zone-txt { flex: 1; display: grid; line-height: 1.3; }
+  .zone-txt small { color: var(--tinta-2); font-size: 0.8rem; }
+  .zone .price { font-size: 0.9rem; white-space: nowrap; }
+
+  .totals { margin: 0; padding-top: 16px; border-top: 1px solid var(--linea); display: grid; gap: 8px; }
+  .totals div { display: flex; justify-content: space-between; }
+  .totals dt { color: var(--tinta-2); }
+  .totals dd { margin: 0; }
+  .total { font-size: 1.3rem; padding-top: 8px; }
+  .total dt { color: var(--tinta); font-weight: 600; }
+  .error:empty { display: none; }
+  .center { text-align: center; }
+  .wa { text-align: center; font-size: 0.9rem; color: var(--tinta-2); }
+
+  @media (min-width: 1000px) {
+    .layout { grid-template-columns: 1fr 400px; gap: 56px; align-items: start; }
+    .checkout { position: sticky; top: calc(var(--header-h) + 24px); }
+    .lines :global(.line) { grid-template-columns: 96px 1fr auto; gap: 20px; }
+    .lines :global(.line-img) { width: 96px; height: 96px; }
+  }
+</style>

@@ -1,0 +1,377 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { products, CATEGORIES, KIT_CATS, shipping, faq, kit, fmt, img } from '../lib/data.js';
+
+const featured = products.filter((p) => p.category !== 'combo').slice(0, 4);
+const categories = CATEGORIES.map((c) => {
+  const items = products.filter((p) => p.category === c.id);
+  return { ...c, count: items.length, image: img(items.find((p) => p.image)?.image) };
+}).filter((c) => c.count > 0);
+// Un ejemplo de cada categoría para la "ecuación" del kit.
+const kitSample = KIT_CATS.map((cat) => products.find((p) => p.category === cat && p.inKit !== false && p.image)).filter(Boolean);
+const mdBold = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const envioTag = (z) => (z.aConfirmar ? 'A confirmar' : z.cost > 0 ? fmt(z.cost) : 'Sin cargo');
+---
+<Base>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow light"><Icon name="pin" size={16} /> Mendoza, Argentina</p>
+        <h1>Mates y <em>momentos.</em></h1>
+        <p class="lead">
+          Mates estilo uruguayo, yerbas seleccionadas y todo lo que necesitás para tu ronda.
+          Hecho a pulmón en Mendoza, con envíos a todo el país.
+        </p>
+        <div class="hero-actions">
+          <a href="/catalogo" class="btn btn-primary">Ver la tienda <Icon name="arrow" size={18} /></a>
+          <a href="/arma-tu-kit" class="btn btn-ghost-light">Armá tu kit</a>
+        </div>
+        <ul class="hero-proof">
+          <li><Icon name="card" size={18} /> Mercado Pago</li>
+          <li><Icon name="truck" size={18} /> Todo el país</li>
+          <li><Icon name="chat" size={18} /> Atención por WhatsApp</li>
+        </ul>
+      </div>
+
+      <figure class="hero-media">
+        <img src="/images/hero-mate.jpg" alt="Mate cebado listo para la ronda" width="453" height="453" fetchpriority="high" decoding="async" />
+        <a href="/arma-tu-kit" class="hero-kit">
+          <span class="hero-kit-thumbs" aria-hidden="true">
+            {kitSample.map((p) => <img src={img(p.image)} alt="" width="48" height="48" loading="lazy" />)}
+          </span>
+          <span>
+            <strong>Armá tu kit</strong>
+            <span>Mate + bombilla + yerba{kit.discount > 0 && ` · ${kit.discount}% off`}</span>
+          </span>
+          <Icon name="arrow" size={20} />
+        </a>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ CATEGORÍAS ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">La tienda</p>
+          <h2>Elegí por categoría</h2>
+        </div>
+        <a href="/catalogo" class="link-arrow">Ver todo <Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="cats">
+        {categories.map((c) => (
+          <a href={`/catalogo?cat=${c.id}`} class="cat">
+            {c.image && <img src={c.image} alt="" loading="lazy" decoding="async" width="600" height="750" />}
+            <span class="cat-info">
+              <span class="cat-name">{c.label}</span>
+              <span class="cat-blurb">{c.blurb}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DESTACADOS ============ -->
+  <section class="section featured">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Destacados</p>
+          <h2>Los más elegidos</h2>
+        </div>
+        <a href="/catalogo" class="link-arrow">Toda la tienda <Icon name="arrow" size={16} /></a>
+      </div>
+      <div class="products">
+        {featured.map((p, i) => <ProductCard product={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KIT ============ -->
+  <section class="kit-band">
+    <div class="container kit-grid">
+      <div>
+        <p class="eyebrow light">A tu medida</p>
+        <h2>{kit.title}</h2>
+        <p class="kit-intro">{kit.intro}</p>
+        <ol class="kit-steps">
+          {KIT_CATS.map((c, i) => <li><span>{i + 1}</span>{kit.pasos?.[c]?.replace(/^\d+\.\s*/, '') || c}</li>)}
+        </ol>
+        <div class="kit-cta">
+          <a href="/arma-tu-kit" class="btn btn-light">Armar mi kit <Icon name="arrow" size={18} /></a>
+          {kit.discount > 0 && <span class="badge kit-off">{kit.discount}% off en el kit completo</span>}
+        </div>
+      </div>
+      <div class="equation" aria-hidden="true">
+        {kitSample.map((p, i) => (
+          <>
+            {i > 0 && <span class="op">+</span>}
+            <span class="eq-item">
+              <img src={img(p.image)} alt="" loading="lazy" width="200" height="200" />
+              <span>{CATEGORIES.find((c) => c.id === p.category)?.singular}</span>
+            </span>
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CÓMO COMPRAR ============ -->
+  <section class="section" id="como-comprar">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Simple y seguro</p>
+          <h2>Cómo comprar</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <Icon name="bag" size={26} />
+          <h3>Elegí tus productos</h3>
+          <p>Sumalos al carrito o armá tu kit con mate, bombilla y yerba.</p>
+        </li>
+        <li>
+          <Icon name="card" size={26} />
+          <h3>Pagá con Mercado Pago</h3>
+          <p>Tarjeta de crédito o débito, en cuotas, o con dinero en cuenta.</p>
+        </li>
+        <li>
+          <Icon name="chat" size={26} />
+          <h3>Coordinamos la entrega</h3>
+          <p>Te escribimos por WhatsApp para el envío o el retiro en Mendoza.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ENVÍOS ============ -->
+  <section class="section envios" id="envios">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Envíos</p>
+          <h2>Llegamos a todo el país</h2>
+          {shipping.intro && <p>{shipping.intro}</p>}
+        </div>
+      </div>
+      <div class="zones">
+        {shipping.zones.map((z) => (
+          <div class="zone">
+            <Icon name="truck" size={22} />
+            <h3>{z.label}</h3>
+            {z.blurb && <p class="muted">{z.blurb}</p>}
+            <p class="zone-tag"><span class="price">{envioTag(z)}</span>{z.dias && <span> · {z.dias}</span>}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NOSOTROS ============ -->
+  <section class="section" id="nosotros">
+    <div class="container about">
+      <div>
+        <p class="eyebrow">Nuestra historia</p>
+        <h2>De Mendoza para toda la Argentina</h2>
+        <p>
+          JMates nació de una pasión simple: la ronda de mate de todos los días. Empezamos eligiendo mates
+          uno por uno, probando yerbas y bombillas hasta encontrar las que de verdad valían la pena.
+        </p>
+        <p>
+          Nos especializamos en <strong>mates estilo uruguayo</strong> — calabazas forradas en cuero con guardas
+          y virolas — y en yerbas que elegimos personalmente. Cada pedido lo armamos con la misma atención que
+          le pondríamos a un amigo.
+        </p>
+      </div>
+      <figure class="map">
+        <img src="/images/mendoza.svg" alt="Mapa de la provincia de Mendoza" loading="lazy" width="220" height="340" />
+        <figcaption><Icon name="pin" size={16} /> Despachamos desde Mendoza</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section faq-section" id="preguntas">
+    <div class="container faq-grid">
+      <div>
+        <p class="eyebrow">Preguntas frecuentes</p>
+        <h2>¿Tenés dudas?</h2>
+        <p class="muted">Si no encontrás lo que buscás, escribinos por WhatsApp y te respondemos.</p>
+      </div>
+      <div class="faq">
+        {faq.map((it) => (
+          <details>
+            <summary>{it.q}<Icon name="chevron" size={20} /></summary>
+            <p set:html={mdBold(it.a)} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(60% 80% at 85% 20%, rgba(176, 98, 58, 0.22), transparent 60%),
+      radial-gradient(50% 60% at 10% 100%, rgba(169, 189, 163, 0.14), transparent 60%),
+      var(--verde-900);
+    color: var(--crema);
+  }
+  .hero-grid { display: grid; gap: 48px; padding-top: 56px; padding-bottom: 64px; align-items: center; }
+  .eyebrow.light { color: var(--verde-300); }
+  .hero h1 { font-size: clamp(3rem, 8vw, 5.6rem); line-height: 0.98; margin: 20px 0 24px; }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--verde-300); }
+  .lead { font-size: 1.15rem; color: rgba(245, 240, 230, 0.86); max-width: 30rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-proof {
+    list-style: none; padding: 24px 0 0; margin: 40px 0 0;
+    display: flex; flex-wrap: wrap; gap: 12px 28px;
+    border-top: 1px solid var(--linea-clara);
+    font-size: 0.9rem; color: rgba(245, 240, 230, 0.8);
+  }
+  .hero-proof li { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* ponytail: la foto actual es 453px cuadrada → no la estiramos más de ~480px. Con foto pro, subir max-width. */
+  .hero-media { position: relative; margin: 0; width: 100%; max-width: 480px; justify-self: center; }
+  .hero-media > img {
+    width: 100%; aspect-ratio: 1; object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7);
+  }
+  .hero-kit {
+    position: absolute; left: 16px; right: 16px; bottom: 16px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px 12px 12px; border-radius: 16px;
+    background: rgba(251, 248, 241, 0.94);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    color: var(--tinta); text-decoration: none;
+    box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+  .hero-kit:hover { background: #fff; }
+  .hero-kit > span:nth-child(2) { display: grid; flex: 1; line-height: 1.3; }
+  .hero-kit strong { font-family: var(--font-display); font-size: 1.15rem; }
+  .hero-kit > span:nth-child(2) span { font-size: 0.85rem; color: var(--tinta-2); }
+  .hero-kit-thumbs { display: flex; }
+  .hero-kit-thumbs img { width: 44px; height: 44px; border-radius: 999px; object-fit: cover; border: 2px solid var(--papel); }
+  .hero-kit-thumbs img + img { margin-left: -14px; }
+  @media (prefers-reduced-motion: no-preference) { .hero-kit:hover { transform: translateY(-3px); } }
+
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 72px; padding-top: 88px; padding-bottom: 96px; }
+    .hero-kit { left: -32px; right: auto; bottom: 40px; min-width: 330px; }
+  }
+
+  /* ---------- Categorías ---------- */
+  .cats { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+  .cat {
+    position: relative; overflow: hidden; display: block;
+    aspect-ratio: 3 / 4; border-radius: var(--radius);
+    background: var(--verde-800); text-decoration: none; color: var(--crema);
+  }
+  .cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .cat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(16, 36, 26, 0.85)); }
+  .cat-info { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; display: grid; gap: 4px; }
+  .cat-name { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; }
+  .cat-blurb { font-size: 0.85rem; color: rgba(245, 240, 230, 0.82); display: none; }
+  @media (min-width: 900px) {
+    .cats { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .cat-blurb { display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .cat:hover img { transform: scale(1.05); } }
+
+  /* ---------- Productos ---------- */
+  .featured { background: var(--papel); }
+  .products { display: grid; gap: 32px 16px; grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 900px) { .products { grid-template-columns: repeat(4, 1fr); gap: 40px 24px; } }
+
+  /* ---------- Kit ---------- */
+  .kit-band { background: var(--verde-800); color: var(--crema); padding: 80px 0; }
+  .kit-grid { display: grid; gap: 48px; align-items: center; }
+  .kit-band h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 14px 0 16px; }
+  .kit-intro { color: rgba(245, 240, 230, 0.82); max-width: 32rem; }
+  .kit-steps { list-style: none; padding: 0; margin: 28px 0 32px; display: grid; gap: 12px; }
+  .kit-steps li { display: flex; align-items: center; gap: 14px; font-size: 1.05rem; }
+  .kit-steps span {
+    width: 32px; height: 32px; border-radius: 999px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--linea-clara); font-size: 0.85rem; font-weight: 600;
+  }
+  .kit-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .kit-off { background: rgba(176, 98, 58, 0.25); color: var(--cobre-100); }
+
+  .equation { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .eq-item { display: grid; justify-items: center; gap: 10px; font-size: 0.85rem; color: var(--verde-300); }
+  .eq-item img {
+    width: clamp(84px, 22vw, 150px); aspect-ratio: 1; object-fit: cover;
+    border-radius: 999px; border: 3px solid rgba(245, 240, 230, 0.15);
+  }
+  .op { font-family: var(--font-display); font-size: 2rem; color: var(--cobre-100); margin-bottom: 28px; }
+  @media (min-width: 900px) {
+    .kit-band { padding: 112px 0; }
+    .kit-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+  }
+
+  /* ---------- Cómo comprar ---------- */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: paso; }
+  .steps li {
+    position: relative; padding: 28px; border-radius: var(--radius);
+    background: var(--papel); border: 1px solid var(--linea);
+    display: grid; gap: 10px; color: var(--cobre-700);
+  }
+  .steps li::before {
+    counter-increment: paso; content: '0' counter(paso);
+    position: absolute; top: 24px; right: 24px;
+    font-family: var(--font-display); font-size: 1.1rem; color: var(--tinta-2);
+  }
+  .steps h3 { font-size: 1.3rem; color: var(--tinta); margin-top: 8px; }
+  .steps p { color: var(--tinta-2); }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+
+  /* ---------- Envíos ---------- */
+  .envios { background: var(--papel); }
+  .zones { display: grid; gap: 16px; }
+  .zone { padding: 24px; border-radius: var(--radius); background: var(--crema); display: grid; gap: 8px; align-content: start; color: var(--verde-700); }
+  .zone h3 { font-size: 1.2rem; color: var(--tinta); margin-top: 4px; }
+  .zone p { font-size: 0.92rem; }
+  .zone-tag { margin-top: 8px; color: var(--tinta); }
+  @media (min-width: 640px) { .zones { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .zones { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+
+  /* ---------- Nosotros ---------- */
+  .about { display: grid; gap: 40px; align-items: center; }
+  .about h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin: 14px 0 20px; }
+  .about p + p { margin-top: 16px; }
+  .about p { color: var(--tinta-2); max-width: 36rem; }
+  .about strong { color: var(--tinta); }
+  .map { margin: 0 auto; display: grid; justify-items: center; gap: 20px; }
+  .map img { width: 100%; max-width: 200px; opacity: 0.9; filter: drop-shadow(0 20px 18px rgba(23, 48, 32, 0.22)); }
+  .map figcaption { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--tinta-2); }
+  @media (min-width: 900px) { .about { grid-template-columns: 1.2fr 0.8fr; gap: 72px; } }
+
+  /* ---------- FAQ ---------- */
+  .faq-section { background: var(--arena); }
+  .faq-grid { display: grid; gap: 32px; }
+  .faq-grid h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin: 14px 0 16px; }
+  .faq { display: grid; gap: 10px; }
+  details { background: var(--papel); border-radius: var(--radius); padding: 0 22px; }
+  summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 64px; font-weight: 600;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; transition: transform 0.2s ease; color: var(--cobre); }
+  details[open] summary :global(svg) { transform: rotate(180deg); }
+  details p { padding-bottom: 20px; color: var(--tinta-2); }
+  @media (min-width: 900px) { .faq-grid { grid-template-columns: 0.8fr 1.2fr; gap: 72px; } }
+</style>

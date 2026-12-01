@@ -1,0 +1,59 @@
+---
+// Vuelta desde Mercado Pago: /pedido?estado=success|pending|failure&order=JM-...
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Tu pedido">
+  <section class="container status">
+    <div data-estado="success" hidden>
+      <span class="ico ok"><Icon name="check" size={32} /></span>
+      <h1>¡Gracias por tu compra!</h1>
+      <p>Tu pago fue aprobado. En breve te escribimos por WhatsApp para coordinar la entrega.</p>
+    </div>
+    <div data-estado="pending" hidden>
+      <span class="ico wait"><Icon name="card" size={30} /></span>
+      <h1>Tu pago está en proceso</h1>
+      <p>Mercado Pago nos avisa apenas se acredite y te escribimos por WhatsApp para coordinar la entrega.</p>
+    </div>
+    <div data-estado="failure" hidden>
+      <span class="ico bad"><Icon name="close" size={30} /></span>
+      <h1>No se pudo completar el pago</h1>
+      <p>No se hizo ningún cobro. Tu carrito sigue guardado para que lo intentes de nuevo.</p>
+    </div>
+
+    <p class="order" data-order hidden>Número de pedido: <strong></strong></p>
+    <div class="actions">
+      <a href="/carrito" class="btn btn-primary" data-retry hidden>Volver al carrito</a>
+      <a href="/catalogo" class="btn btn-ghost">Seguir comprando</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { clear } from '../scripts/cart.js';
+  const qs = new URLSearchParams(location.search);
+  const raw = qs.get('estado');
+  const estado = ['success', 'pending', 'failure'].includes(raw) ? raw : 'failure';
+  document.querySelector(`[data-estado="${estado}"]`).hidden = false;
+  if (estado === 'failure') document.querySelector('[data-retry]').hidden = false;
+  else clear(); // pago aprobado o en proceso → el pedido ya existe
+
+  const order = qs.get('order');
+  if (order) {
+    const el = document.querySelector('[data-order]');
+    el.querySelector('strong').textContent = order;
+    el.hidden = false;
+  }
+</script>
+
+<style>
+  .status { max-width: 640px; text-align: center; padding: 96px 20px 120px; display: grid; gap: 20px; justify-items: center; }
+  .status h1 { font-size: clamp(2.2rem, 5vw, 3rem); margin: 20px 0 12px; }
+  .status p { color: var(--tinta-2); font-size: 1.05rem; }
+  .ico { width: 72px; height: 72px; border-radius: 999px; display: grid; place-items: center; margin: 0 auto; }
+  .ok { background: var(--verde-100); color: var(--verde-700); }
+  .wait { background: var(--cobre-100); color: var(--cobre-700); }
+  .bad { background: #f6dedb; color: #a3271f; }
+  .order strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+</style>

@@ -167,7 +167,7 @@ function prodRow(p, i) {
   el.innerHTML = `
     <div>
       <div class="aspect-square rounded-lg bg-arena overflow-hidden flex items-center justify-center">
-        <img class="w-full h-full object-cover ${p.image?'':'hidden'}" src="${esc(p.image)}" data-img />
+        <img class="w-full h-full object-cover ${p.image?'':'hidden'}" src="${p.image ? '/' + esc(p.image) : ''}" data-img />
         <span class="text-[10px] text-tinta/40 px-1 text-center ${p.image?'hidden':''}" data-imgph>sin foto</span>
       </div>
       <label class="btn btn-ghost text-xs w-full justify-center mt-1.5" style="padding:.35rem">
@@ -209,7 +209,8 @@ function prodRow(p, i) {
       const { path } = await api('/api/admin/upload', { filename: fname, dataUrl });
       DATA.products[i].image = path;
       const img = $('[data-img]', el), ph = $('[data-imgph]', el);
-      img.src = path + '?t=' + Date.now(); img.classList.remove('hidden'); ph.classList.add('hidden');
+      img.src = dataUrl; // la foto subida recién existe en el sitio tras el redeploy
+      img.classList.remove('hidden'); ph.classList.add('hidden');
       label.textContent = 'Cambiar foto';
       toast('Foto subida. Acordate de "Guardar catálogo" para publicar.');
     } catch (err) {

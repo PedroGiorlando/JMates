@@ -1,0 +1,32 @@
+---
+// Marca JMates: calabaza con la "J" calada + bombilla cobre.
+const { id = 'logo', light = false } = Astro.props;
+---
+<a href="/" class:list={['logo', { light }]} aria-label="JMates — inicio">
+  <span class="mark">
+    <svg viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <mask id={id}>
+        <rect width="240" height="240" fill="#fff" />
+        <ellipse cx="120" cy="92" rx="46" ry="11" fill="#000" />
+        <path d="M150 96 L150 140 C150 164 130 170 112 162" stroke="#000" stroke-width="16" stroke-linecap="round" />
+      </mask>
+      <path d="M72 94 C58 150 92 190 120 190 C148 190 182 150 168 94 C140 84 100 84 72 94 Z" fill="currentColor" mask={`url(#${id})`} />
+      <path d="M150 72 L163 50" stroke="#B0623A" stroke-width="11" stroke-linecap="round" />
+      <circle cx="165" cy="47" r="7" fill="#B0623A" />
+    </svg>
+  </span>
+  <span class="word">JMates</span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .mark {
+    width: 40px; height: 40px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--verde-900); color: var(--crema);
+  }
+  .mark svg { width: 30px; height: 30px; }
+  .word { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .light .mark { background: var(--crema); color: var(--verde-900); }
+  .light .word { color: var(--crema); }
+</style>

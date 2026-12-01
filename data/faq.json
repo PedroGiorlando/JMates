@@ -1,9 +1,10 @@
 {
   "items": [
-    { "q": "¿Cómo hago un pedido?", "a": "Elegís el producto en el catálogo (o armás tu kit) y te lleva directo a WhatsApp con el mensaje listo. Desde ahí coordinamos pago y envío." },
-    { "q": "¿Qué métodos de pago aceptan?", "a": "Transferencia bancaria, Mercado Pago y efectivo en caso de retiro en Mendoza. Te pasamos los datos por WhatsApp al confirmar el pedido." },
+    { "q": "¿Cómo hago un pedido?", "a": "Sumás productos al carrito (o armás tu kit), elegís dónde lo recibís y pagás con Mercado Pago. Apenas se acredita el pago te escribimos por WhatsApp para coordinar la entrega." },
+    { "q": "¿Qué medios de pago aceptan?", "a": "Online, todo lo que acepta **Mercado Pago**: tarjeta de crédito (también en cuotas), débito o dinero en cuenta. Si preferís transferencia, o efectivo al retirar en Mendoza, escribinos por WhatsApp." },
+    { "q": "¿Hacen envíos a todo el país?", "a": "Sí, despachamos desde Mendoza a cualquier provincia. En el carrito ves el costo según tu zona antes de pagar; para algunas zonas lo confirmamos por WhatsApp." },
     { "q": "¿Los mates vienen curados?", "a": "Depende del modelo — te lo aclaramos en cada producto. Si preferís, te contamos cómo curarlo vos mismo en casa, es más fácil de lo que parece." },
-    { "q": "¿Hacen envíos a todo el país?", "a": "Sí, despachamos desde Mendoza a cualquier provincia. El costo y tiempo de entrega varían según la zona — los vemos juntos por WhatsApp." },
-    { "q": "¿Puedo seguirlos en Instagram para ver novedades?", "a": "Sí! En **@jmates_mdz** subimos fotos de productos nuevos, combos y la vida del emprendimiento en Mendoza." }
+    { "q": "¿Puedo armar un kit a mi gusto?", "a": "Sí. En **Armá tu kit** elegís un mate, una bombilla y una yerba, y lo sumás al carrito como un solo pedido." },
+    { "q": "¿Dónde veo las novedades?", "a": "En Instagram, **@jmates_mdz**: subimos productos nuevos, combos y la vida del emprendimiento en Mendoza." }
   ]
 }

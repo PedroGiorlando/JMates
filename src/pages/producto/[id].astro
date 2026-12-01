@@ -1,0 +1,156 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products, categoryOf, KIT_CATS, fmt, img, waLink } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { id: p.id }, props: { product: p } }));
+}
+
+const { product: p } = Astro.props;
+const cat = categoryOf(p.category);
+const inKit = KIT_CATS.includes(p.category) && p.inKit !== false;
+const related = [
+  ...products.filter((x) => x.id !== p.id && x.category === p.category),
+  ...products.filter((x) => x.id !== p.id && x.category !== p.category),
+].slice(0, 4);
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: p.desc,
+  image: p.image ? img(p.image) : undefined, // ponytail: relativa; absoluta cuando haya dominio (site en astro.config)
+  brand: { '@type': 'Brand', name: 'JMates' },
+  offers: { '@type': 'Offer', price: p.price, priceCurrency: 'ARS', availability: 'https://schema.org/InStock' },
+}).replace(/</g, '\\u003c');
+---
+<Base title={p.name} description={p.desc || `${p.name} — JMates, Mendoza.`} image={p.image ? img(p.image) : undefined}>
+  <script slot="head" type="application/ld+json" set:html={jsonLd} />
+
+  <div class="container">
+    <nav class="crumbs" aria-label="Ruta">
+      <a href="/catalogo">Tienda</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/catalogo?cat=${p.category}`}>{cat?.label ?? p.category}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{p.name}</span>
+    </nav>
+
+    <article class="product">
+      <div class="gallery">
+        {p.image
+          ? <img src={img(p.image)} alt={p.name} width="900" height="1125" fetchpriority="high" />
+          : <span class="ph"><Icon name="leaf" size={48} /></span>}
+      </div>
+
+      <div class="info">
+        <p class="eyebrow">{cat?.singular ?? p.category}</p>
+        <h1>{p.name}</h1>
+        <p class="price big">{fmt(p.price)}</p>
+        {p.desc && <p class="desc">{p.desc}</p>}
+
+        <div class="buy" data-buy={p.id}>
+          <div class="qty" role="group" aria-label="Cantidad">
+            <button type="button" data-step="-1" aria-label="Restar uno">−</button>
+            <output data-qty-out aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="Sumar uno">+</button>
+          </div>
+          <button type="button" class="btn btn-primary grow" data-add={p.id} data-qty="1">
+            <Icon name="bag" size={18} /> Agregar al carrito
+          </button>
+        </div>
+        <button type="button" class="btn btn-dark btn-block" data-buy-now>Comprar ahora</button>
+
+        {inKit && (
+          <a href={`/arma-tu-kit?${p.category}=${p.id}`} class="kit-tip">
+            <Icon name="box" size={22} />
+            <span><strong>Sumalo a un kit</strong> Combinalo con {KIT_CATS.filter((c) => c !== p.category).map((c) => categoryOf(c).singular.toLowerCase()).join(' y ')}.</span>
+            <Icon name="arrow" size={18} />
+          </a>
+        )}
+
+        <ul class="perks">
+          <li><Icon name="truck" size={20} /><span><strong>Envíos a todo el país.</strong> Ves el costo según tu zona en el carrito.</span></li>
+          <li><Icon name="card" size={20} /><span><strong>Pagás con Mercado Pago.</strong> Tarjeta, cuotas o dinero en cuenta.</span></li>
+          <li><Icon name="chat" size={20} /><span><strong>¿Dudas?</strong> <a href={waLink(`Hola! Quería consultar por ${p.name}`)} target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    {related.length > 0 && (
+      <section class="related">
+        <h2>También te puede gustar</h2>
+        <div class="grid">
+          {related.map((r, i) => <ProductCard product={r} index={i} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  import { add } from '../../scripts/cart.js';
+  const box = document.querySelector('[data-buy]');
+  const out = box.querySelector('[data-qty-out]');
+  const addBtn = box.querySelector('[data-add]');
+  let qty = 1;
+  box.querySelectorAll('[data-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      qty = Math.max(1, Math.min(20, qty + Number(b.dataset.step)));
+      out.textContent = String(qty);
+      addBtn.dataset.qty = String(qty); // lo lee el handler global de data-add
+    }),
+  );
+  document.querySelector('[data-buy-now]').addEventListener('click', () => {
+    add({ id: box.dataset.buy, qty });
+    location.href = '/carrito';
+  });
+</script>
+
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; padding: 24px 0; font-size: 0.875rem; color: var(--tinta-2); }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--tinta); }
+
+  .product { display: grid; gap: 32px; padding-bottom: 72px; }
+  .gallery { border-radius: var(--radius-lg); overflow: hidden; background: var(--arena); aspect-ratio: 4 / 5; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; }
+  .ph { display: grid; place-items: center; height: 100%; color: var(--verde-300); }
+
+  .info { display: grid; gap: 18px; align-content: start; }
+  .info h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+  .big { font-size: 1.8rem; }
+  .desc { color: var(--tinta-2); font-size: 1.05rem; max-width: 34rem; }
+
+  .buy { display: flex; gap: 12px; margin-top: 8px; }
+  .grow { flex: 1; }
+  .qty { display: flex; align-items: center; border: 1px solid var(--linea); border-radius: 999px; background: #fff; }
+  .qty button { width: 44px; height: 46px; border: 0; background: none; font-size: 1.2rem; border-radius: 999px; }
+  .qty button:hover { background: rgba(28, 28, 23, 0.05); }
+  .qty output { min-width: 24px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .kit-tip {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; border-radius: var(--radius);
+    background: var(--verde-100); color: var(--verde-900); text-decoration: none;
+  }
+  .kit-tip span { flex: 1; font-size: 0.92rem; }
+  .kit-tip strong { display: block; font-size: 1rem; }
+
+  .perks { list-style: none; margin: 8px 0 0; padding: 20px 0 0; border-top: 1px solid var(--linea); display: grid; gap: 14px; }
+  .perks li { display: flex; gap: 12px; font-size: 0.92rem; color: var(--tinta-2); }
+  .perks li > :global(svg) { flex: none; color: var(--cobre); margin-top: 2px; }
+  .perks strong { color: var(--tinta); }
+
+  .related { padding: 72px 0 96px; border-top: 1px solid var(--linea); }
+  .related h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 32px; }
+  .grid { display: grid; gap: 32px 16px; grid-template-columns: repeat(2, 1fr); }
+
+  @media (min-width: 900px) {
+    .product { grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: start; }
+    .info { position: sticky; top: calc(var(--header-h) + 24px); }
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 40px 24px; }
+  }
+</style>

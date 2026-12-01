@@ -7,7 +7,6 @@
 const crypto = require('crypto');
 const { MercadoPagoConfig, Payment } = require('mercadopago');
 const { sendWhatsApp } = require('./_whatsapp');
-const { PRODUCTS } = require('./_catalog');
 
 function fmt(n) {
   return '$ ' + Number(n || 0).toLocaleString('es-AR');
@@ -67,25 +66,25 @@ module.exports = async (req, res) => {
 
     if (payment && payment.status === 'approved') {
       const md = payment.metadata || {};
-      const lineas = Array.isArray(md.lineas) ? md.lineas : [];
-      const zonaLabel = md.zona_label || md.zona || '—';
+      const zonaLabel = md.zona_label || '—';
       const aConfirmar = md.envio_a_confirmar;
       const payer = payment.payer || {};
       const comprador = md.comprador || {};
 
-      const itemLines = lineas.length
-        ? lineas
-            .map((l) => {
-              const p = PRODUCTS[l.id];
-              const q2 = l.qty || 1;
-              return `• ${q2}× ${p ? p.name : l.id} (${fmt((p ? p.price : 0) * q2)})`;
+      // Detalle tal cual se cobró (lo guarda create-preference); fallback al de MP.
+      const items = Array.isArray(md.items) ? md.items : (payment.additional_info && payment.additional_info.items) || [];
+      const itemLines = items.length
+        ? items
+            .map((i) => {
+              const q2 = Number(i.quantity) || 1;
+              return `• ${q2}× ${i.title} (${fmt(Number(i.unit_price) * q2)})`;
             })
             .join('\n')
         : '(detalle no disponible)';
 
       const nombre =
-        [payer.first_name, payer.last_name].filter(Boolean).join(' ') ||
         comprador.nombre ||
+        [payer.first_name, payer.last_name].filter(Boolean).join(' ') ||
         '—';
       const email = payer.email || comprador.email || '—';
       const tel = comprador.tel || '—';

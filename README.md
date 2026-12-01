@@ -1,43 +1,38 @@
-# JMates — Mates y momentos
+# JMates — tienda online
 
-Landing page de **JMates**, una tienda de mates estilo uruguayo, yerbas y accesorios
-de Mendoza, Argentina. Página de una sola pantalla (single-file) con catálogo,
-armador de kits y pedidos directos por WhatsApp.
-
-🧉 **Demo:** abrí `index.html` en el navegador (o publicalo con GitHub Pages).
-
-## Características
-
-- **Catálogo** filtrable por categoría (mates, yerbas, bombillas, combos), con foto por producto.
-- **Armá tu kit** — elegís mate + bombilla + yerba y se arma el pedido para WhatsApp.
-- **Pedidos por WhatsApp** — cada producto y kit genera un mensaje listo para enviar.
-- **Hero animado** — la "ronda" con íconos en órbita y vapor que sube (respeta `prefers-reduced-motion`).
-- **Barra de progreso** de scroll, menú mobile, FAQ y secciones de envíos/nosotros.
-- Accesible: foco visible por teclado, buen contraste y animaciones desactivables.
+Tienda de mates, bombillas y yerbas (Mendoza). Astro (sitio estático) + funciones de Vercel para Mercado Pago y el panel admin.
 
 ## Estructura
 
 ```
-index.html        Página completa (HTML + Tailwind CDN + JS vanilla)
-image-slot.js     Componente <image-slot> (fallback arrastrable para fotos)
-images/           Fotos de los productos
+data/            Catálogo, envíos, kit y FAQ (JSON). Fuente única: la usan las páginas y el server.
+src/pages/       Home, /catalogo, /producto/[id], /arma-tu-kit, /carrito, /pedido
+src/components/  Header, Footer, ProductCard, Logo, Icon
+src/scripts/     Carrito del navegador (localStorage) y comportamiento común
+public/admin/    Panel admin (/admin): edita data/*.json y sube fotos vía GitHub → redeploy
+public/images/   Fotos de productos
+api/             create-preference, webhook (Mercado Pago → WhatsApp), admin/*
+tests/           node --test (precios que cobra el server)
 ```
 
-## Configuración
+## Desarrollo
 
-En el bloque `CONFIGURACIÓN` dentro de `index.html`:
+```
+npm install
+npm run dev      # http://localhost:4321  (sin /api: el pago online solo anda en Vercel)
+npm test
+npm run build
+```
 
-- `WHATSAPP_NUMBER` — reemplazá por el número real (formato `549` + área sin 0 + número sin 15).
-- `PRODUCTS` — editá nombres, descripciones, precios y `image:` de cada producto.
-  Para cambiar una foto, reemplazá el archivo en `images/` manteniendo el nombre.
+## Cómo fluye un pedido
 
-## Tecnologías
+1. El cliente arma el carrito (productos sueltos y/o kits) → `/carrito`.
+2. `POST /api/create-preference` recalcula **todos** los precios desde `data/*.json`
+   (incluido el descuento del kit) y crea la preferencia de Checkout Pro.
+3. Mercado Pago cobra y llama a `/api/webhook` → resumen al WhatsApp del dueño.
+4. El cliente vuelve a `/pedido?estado=success|pending|failure`.
 
-- [Tailwind CSS](https://tailwindcss.com) (vía CDN), JavaScript vanilla, HTML único.
-- Tipografías: Fraunces, Work Sans, JetBrains Mono (Google Fonts).
+## Variables de entorno (Vercel)
 
-## Créditos
-
-- Íconos de interfaz: [Lucide](https://lucide.dev) (MIT).
-- Ícono del mate: [OpenMoji](https://openmoji.org) 🧉 U+1F9C9, estilo *black/line* (CC BY-SA 4.0).
-- Fotos de producto: [Wikimedia Commons](https://commons.wikimedia.org) (de muestra — reemplazables por fotos propias).
+Ver `.env.example`. Importante: `GITHUB_BRANCH` tiene que ser la rama de **ese** deploy
+(Production → `main`), si no el panel guarda los cambios en otra rama.

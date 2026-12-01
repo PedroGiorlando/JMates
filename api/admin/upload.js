@@ -1,6 +1,6 @@
 // =====================================================================
 //  POST /api/admin/upload  { filename, dataUrl }  (Authorization: Bearer)
-//  dataUrl = "data:image/jpeg;base64,...."  → escribe images/<slug>.<ext>
+//  dataUrl = "data:image/jpeg;base64,...."  → escribe public/images/<slug>.<ext>
 //  Devuelve { path } para guardar en product.image.
 //  Límite Vercel Hobby: ~4.5MB de body → imagen real < ~3MB.
 // =====================================================================
@@ -46,8 +46,8 @@ module.exports = async (req, res) => {
       return;
     }
     const name = slug(body.filename) || 'foto-' + Date.now();
-    const path = `images/${name}.${ext}`;
-    await putFile(path, b64, `admin: subir imagen ${path}`);
+    const path = `images/${name}.${ext}`; // se sirve desde public/ → /images/...
+    await putFile(`public/${path}`, b64, `admin: subir imagen ${path}`);
     res.status(200).json({ path });
   } catch (err) {
     console.error('[admin/upload]', err);

@@ -1,0 +1,65 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { CATEGORIES, INSTAGRAM, waLink } from '../lib/data.js';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container grid">
+    <div class="brand">
+      <Logo id="logo-footer" light />
+      <p>Mates estilo uruguayo, bombillas y yerbas elegidas a mano en Mendoza. Para tu ronda de todos los días.</p>
+    </div>
+
+    <nav aria-label="Tienda">
+      <h2>Tienda</h2>
+      <ul>
+        {CATEGORIES.map((c) => <li><a href={`/catalogo?cat=${c.id}`}>{c.label}</a></li>)}
+        <li><a href="/arma-tu-kit">Armá tu kit</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Ayuda">
+      <h2>Ayuda</h2>
+      <ul>
+        <li><a href="/#envios">Envíos</a></li>
+        <li><a href="/#como-comprar">Cómo comprar</a></li>
+        <li><a href="/#preguntas">Preguntas frecuentes</a></li>
+        <li><a href={waLink('Hola! Tengo una consulta')} target="_blank" rel="noopener">WhatsApp</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2>Seguinos</h2>
+      <a class="ig" href={`https://www.instagram.com/${INSTAGRAM}`} target="_blank" rel="noopener">
+        <Icon name="instagram" size={18} /> @{INSTAGRAM}
+      </a>
+    </div>
+  </div>
+
+  <div class="container legal">
+    <span>© {year} JMates · Mendoza, Argentina</span>
+    <span>Pagos procesados por Mercado Pago</span>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--verde-950); color: var(--verde-100); padding: 64px 0 28px; margin-top: 0; }
+  .grid { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; }
+  .brand { grid-column: 1 / -1; display: grid; gap: 16px; max-width: 22rem; }
+  .brand p { color: var(--verde-300); font-size: 0.92rem; }
+  h2 { font-family: var(--font-body); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--verde-300); margin-bottom: 16px; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  a { text-decoration: none; color: var(--crema); }
+  a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .ig { display: inline-flex; align-items: center; gap: 8px; }
+  .legal {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--linea-clara);
+    font-size: 0.8rem; color: var(--verde-300);
+  }
+  @media (min-width: 768px) {
+    .grid { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    .brand { grid-column: auto; }
+  }
+</style>

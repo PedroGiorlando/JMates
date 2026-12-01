@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { categoryOf, fmt, img } from '../lib/data.js';
+const { product: p, index = 0 } = Astro.props;
+const href = `/producto/${p.id}`;
+---
+<article class="card" data-category={p.category} data-price={p.price} data-order={index}>
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    {p.image
+      ? <img src={img(p.image)} alt="" loading="lazy" decoding="async" width="600" height="750" />
+      : <span class="ph"><Icon name="leaf" size={32} /></span>}
+  </a>
+  <div class="body">
+    <p class="cat">{categoryOf(p.category)?.singular ?? p.category}</p>
+    <h3><a href={href}>{p.name}</a></h3>
+    <div class="foot">
+      <span class="price">{fmt(p.price)}</span>
+      <button class="add" type="button" data-add={p.id} aria-label={`Agregar ${p.name} al carrito`}>
+        <Icon name="plus" size={18} />
+      </button>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card { display: flex; flex-direction: column; gap: 14px; }
+  .media {
+    position: relative; display: block; overflow: hidden;
+    aspect-ratio: 4 / 5; border-radius: var(--radius);
+    background: var(--arena);
+  }
+  .media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ph { display: grid; place-items: center; height: 100%; color: var(--verde-300); }
+  .cat { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--tinta-2); }
+  h3 { font-size: 1.12rem; line-height: 1.25; margin-top: 4px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .price { font-size: 1.05rem; }
+  .add {
+    width: 44px; height: 44px; border-radius: 999px; flex: none;
+    display: grid; place-items: center;
+    background: var(--verde-900); color: var(--crema); border: 0;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .add:hover { background: var(--cobre); }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover .media img { transform: scale(1.04); }
+    .add:active { transform: scale(0.94); }
+  }
+</style>

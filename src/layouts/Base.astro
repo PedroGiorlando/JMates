@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { clientData, waLink } from '../lib/data.js';
+
+const {
+  title,
+  description = 'Mates estilo uruguayo, bombillas y yerbas seleccionadas. Armá tu kit y pagá con Mercado Pago. Envíos a todo el país desde Mendoza.',
+  image = '/images/hero-mate.jpg',
+  hideWa = false,
+} = Astro.props;
+const fullTitle = title ? `${title} · JMates` : 'JMates · Mates y momentos | Mendoza, Argentina';
+// JSON embebido para el JS del navegador ("<" escapado para no cerrar el <script>).
+const json = JSON.stringify(clientData).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#173020" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="JMates" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+
+    {!hideWa && (
+      <a class="wa-float" href={waLink('Hola! Tengo una consulta sobre JMates')} target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+        <Icon name="chat" size={24} />
+      </a>
+    )}
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="application/json" id="jm-data" set:html={json} />
+    <script>
+      import '../scripts/site.js';
+    </script>
+
+    <style>
+      .wa-float {
+        position: fixed; right: 18px; bottom: 18px; z-index: 60;
+        width: 56px; height: 56px; border-radius: 999px;
+        display: grid; place-items: center;
+        background: var(--verde-900); color: var(--crema);
+        box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.55);
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+      .wa-float:hover { background: var(--cobre); }
+      @media (prefers-reduced-motion: no-preference) { .wa-float:hover { transform: translateY(-2px); } }
+    </style>
+  </body>
+</html>
