@@ -1,0 +1,52 @@
+---
+// Selector de propuestas de diseño (temporal: se borra al elegir una).
+const OPTS = [
+  { href: '/propuestas/editorial', letter: 'A', name: 'Editorial', desc: 'Tipografía grande como protagonista, papel con grano y un índice de productos tipo revista. Sobria y premium.', bg: '#f2ede3', fg: '#161512', accent: '#a8542e', font: "'Instrument Serif', Georgia, serif" },
+  { href: '/propuestas/artesanal', letter: 'B', name: 'Artesanal', desc: 'Colores tierra, formas orgánicas, stickers y ondas. Cálida y con onda de emprendimiento.', bg: '#f4e8d4', fg: '#2a1f17', accent: '#c25b2f', font: "'Young Serif', Georgia, serif" },
+  { href: '/propuestas/moderna', letter: 'C', name: 'Moderna', desc: 'Fondo oscuro, letras condensadas gigantes, acento verde lima y grilla tipo bento. Audaz.', bg: '#0d130f', fg: '#edefe8', accent: '#c8e46c', font: "'Archivo', sans-serif" },
+];
+---
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Propuestas de diseño — JMates</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Young+Serif&family=Archivo:wdth,wght@62..125,800&family=Geist:wght@400;600&display=swap" />
+</head>
+<body>
+  <main>
+    <p class="k">JMates · Propuestas de diseño</p>
+    <h1>Elegí una dirección</h1>
+    <p class="sub">Las tres usan tus productos y precios reales. Abrilas en el celular también.</p>
+    <div class="grid">
+      {OPTS.map((o) => (
+        <a href={o.href} class="opt" style={`--bg:${o.bg};--fg:${o.fg};--ac:${o.accent}`}>
+          <span class="letter" style={`font-family:${o.font}`}>{o.letter}</span>
+          <strong style={`font-family:${o.font}`}>{o.name}</strong>
+          <span class="d">{o.desc}</span>
+          <span class="go">Ver propuesta →</span>
+        </a>
+      ))}
+    </div>
+  </main>
+</body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6df; color: #161512; font: 16px/1.55 'Geist', system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 64px 20px; }
+  .k { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #6b675d; margin: 0; }
+  h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); margin: 12px 0 8px; line-height: 1; }
+  .sub { color: #6b675d; margin: 0 0 40px; }
+  .grid { display: grid; gap: 16px; }
+  @media (min-width: 860px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .opt { display: grid; gap: 10px; align-content: start; min-height: 300px; padding: 28px; border-radius: 20px; background: var(--bg); color: var(--fg); text-decoration: none; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .opt:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.45); }
+  .letter { font-size: 4.5rem; line-height: 1; color: var(--ac); }
+  .opt strong { font-size: 2rem; font-weight: 400; line-height: 1; }
+  .d { opacity: 0.78; font-size: 0.95rem; }
+  .go { margin-top: auto; font-weight: 600; color: var(--ac); }
+</style>

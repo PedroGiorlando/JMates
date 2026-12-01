@@ -1,0 +1,216 @@
+---
+// Propuesta C — Moderna audaz: oscuro, tipografía condensada gigante, acento lima, grilla bento.
+import { products, kit, KIT_CATS, CATEGORIES, fmt, img } from '../../lib/data.js';
+const featured = products.filter((p) => p.category !== 'combo').slice(0, 4);
+const cats = CATEGORIES.map((c) => ({ ...c, count: products.filter((p) => p.category === c.id).length, image: img(products.find((p) => p.category === c.id && p.image)?.image) })).filter((c) => c.count);
+const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.singular ?? id;
+const minKit = KIT_CATS.reduce((s, c) => s + Math.min(...products.filter((p) => p.category === c && p.inKit !== false).map((p) => p.price)), 0);
+const ticker = ['Mates', 'Bombillas', 'Yerbas', 'Kits', 'Envíos a todo el país', 'Mercado Pago'];
+---
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Propuesta C · Moderna — JMates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+</head>
+<body>
+  <header class="head wrap">
+    <a href="/" class="logo">JMATES<span>®</span></a>
+    <nav>
+      <a href="/catalogo">Tienda</a>
+      <a href="/arma-tu-kit">Armá tu kit</a>
+      <a href="/#envios">Envíos</a>
+      <a href="/#preguntas">Ayuda</a>
+    </nav>
+    <a href="/carrito" class="cart">Carrito <b>0</b></a>
+  </header>
+
+  <section class="hero wrap">
+    <h1>
+      <span>Mates</span>
+      <span class="row2">y <em>momentos</em></span>
+    </h1>
+    <div class="bento">
+      <figure class="tile photo">
+        <img src="/images/hero-mate.jpg" alt="Mate cebado listo para la ronda" width="453" height="453" />
+        <figcaption>Mendoza, AR — Ronda N.º 01</figcaption>
+      </figure>
+      <a href="/arma-tu-kit" class="tile lime">
+        <span class="t-k">Armá tu kit</span>
+        <strong>Mate + bombilla + yerba</strong>
+        <span class="t-foot">Desde {fmt(minKit)}<span class="arr">↗</span></span>
+      </a>
+      <div class="tile dark">
+        <span class="t-k">Pagás con</span>
+        <strong>Mercado Pago</strong>
+        <span class="muted">Crédito en cuotas, débito o dinero en cuenta.</span>
+      </div>
+      <a href="/catalogo" class="tile outline">
+        <span class="t-k">Tienda</span>
+        <strong>{products.length} productos</strong>
+        <span class="t-foot">Ver todo<span class="arr">↗</span></span>
+      </a>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="track">{[0, 1].map(() => ticker.map((t) => <span>{t} <i>●</i></span>))}</div>
+  </div>
+
+  <section class="cats wrap">
+    <div class="sec-head"><h2>Categorías</h2><span class="muted">0{cats.length}</span></div>
+    <div class="cat-grid">
+      {cats.map((c, i) => (
+        <a href={`/catalogo?cat=${c.id}`} class:list={['cat', { wide: i === 0 }]}>
+          <img src={c.image} alt="" loading="lazy" width="500" height="500" />
+          <span class="cat-info"><strong>{c.label}</strong><span>{String(c.count).padStart(2, '0')}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="prods wrap">
+    <div class="sec-head"><h2>Más vendidos</h2><a href="/catalogo" class="more">Ver todo ↗</a></div>
+    <div class="grid">
+      {featured.map((p) => (
+        <a href={`/producto/${p.id}`} class="card">
+          <span class="card-img"><img src={img(p.image)} alt="" loading="lazy" width="400" height="500" /></span>
+          <span class="card-cat">{catLabel(p.category)}</span>
+          <span class="card-row"><strong>{p.name}</strong><span class="price">{fmt(p.price)}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="kit">
+    <div class="wrap">
+      <h2>Armá<br />tu kit</h2>
+      <div class="kit-row">
+        <p>{kit.intro}</p>
+        <ol>
+          {KIT_CATS.map((c, i) => <li><span>0{i + 1}</span>{catLabel(c)}</li>)}
+        </ol>
+        <a href="/arma-tu-kit" class="kit-btn">Empezar ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot wrap">
+    <p class="big">JMATES</p>
+    <div class="foot-row"><span>© 2026 Mendoza, Argentina</span><a href="https://www.instagram.com/jmates_mdz" target="_blank" rel="noopener">Instagram ↗</a></div>
+  </footer>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0d130f; --surface: #161f19; --line: rgba(237, 239, 232, 0.12);
+    --text: #edefe8; --muted: #98a194; --lima: #c8e46c; --cobre: #d9824a;
+    --font: 'Archivo', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; /* la cinta inclinada sobresale */ }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 768px) { .wrap { padding: 0 32px; } }
+  .muted { color: var(--muted); }
+  .cond { font-stretch: 62%; }
+
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 900; font-stretch: 125%; font-size: 1.3rem; letter-spacing: -0.02em; }
+  .logo span { color: var(--lima); font-size: 0.7em; vertical-align: super; }
+  .head nav { display: none; gap: 28px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .head nav a { color: var(--muted); transition: color 0.2s ease; }
+  .head nav a:hover { color: var(--text); }
+  .cart { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 8px 0 16px; border-radius: 999px; background: var(--lima); color: var(--bg); font-weight: 700; font-size: 0.9rem; }
+  .cart b { display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 999px; background: var(--bg); color: var(--lima); font-size: 0.8rem; }
+  @media (min-width: 900px) { .head nav { display: flex; } }
+
+  .hero { padding-top: 32px; padding-bottom: 64px; }
+  .hero h1 {
+    margin: 0 0 28px; font-weight: 800; font-stretch: 62%; text-transform: uppercase;
+    font-size: clamp(4.4rem, 19vw, 17rem); line-height: 0.82; letter-spacing: -0.02em;
+  }
+  .hero h1 span { display: block; }
+  .row2 { text-align: right; }
+  .hero h1 em { font-style: normal; color: var(--lima); }
+
+  .bento { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  .tile { position: relative; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 6px; min-height: 180px; overflow: hidden; margin: 0; }
+  .tile strong { font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 0.95; }
+  .t-k { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
+  .t-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: end; font-weight: 700; }
+  .arr { font-size: 1.8rem; line-height: 1; transition: transform 0.25s ease; }
+  a.tile:hover .arr { transform: translate(4px, -4px); }
+  .photo { grid-column: 1 / -1; padding: 0; min-height: 0; aspect-ratio: 4 / 3; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.05) saturate(0.9); }
+  .photo figcaption { position: absolute; left: 16px; bottom: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(13, 19, 15, 0.7); backdrop-filter: blur(8px); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .lima { background: var(--lima); color: var(--bg); }
+  .dark { background: var(--surface); }
+  .dark .muted { font-size: 0.9rem; margin-top: auto; }
+  .outline { border: 1px solid var(--line); }
+  .outline:hover { border-color: var(--lima); }
+  @media (min-width: 900px) {
+    .bento { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 220px 220px; }
+    .photo { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: auto; }
+    .lima { grid-column: 2; grid-row: 1 / span 2; }
+    .lima strong { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+  }
+
+  .ticker { overflow: hidden; background: var(--lima); color: var(--bg); padding: 12px 0; transform: rotate(-1.5deg); margin: 16px -10px; }
+  .track { display: flex; width: max-content; }
+  .track span { font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: 1.8rem; white-space: nowrap; padding-right: 28px; }
+  .track i { font-style: normal; font-size: 0.8rem; vertical-align: middle; padding-left: 20px; }
+  @media (prefers-reduced-motion: no-preference) { .track { animation: tick 30s linear infinite; } }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .sec-head h2 { margin: 0; font-weight: 800; font-stretch: 62%; text-transform: uppercase; font-size: clamp(2.8rem, 8vw, 6rem); line-height: 0.9; }
+  .more { color: var(--lima); font-weight: 700; }
+
+  .cats { padding-top: 96px; }
+  .cat-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  .cat { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 1; background: var(--surface); }
+  .cat.wide { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+  .cat img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; transition: transform 0.5s ease, opacity 0.3s ease; }
+  .cat:hover img { transform: scale(1.05); opacity: 0.9; }
+  .cat-info { position: absolute; inset: auto 16px 14px; display: flex; justify-content: space-between; align-items: end; }
+  .cat-info strong { font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1; }
+  .cat-info span { font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--lima); color: var(--bg); font-size: 0.8rem; }
+  @media (min-width: 900px) { .cat-grid { grid-template-columns: 2fr 1fr 1fr; } .cat.wide { grid-column: auto; grid-row: span 2; aspect-ratio: auto; } .cat { aspect-ratio: 4 / 3; } }
+
+  .prods { padding-top: 96px; padding-bottom: 96px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 12px; }
+  .card { display: grid; gap: 10px; }
+  .card-img { display: block; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: #e9e6dc; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+  .card:hover .card-img img { transform: scale(1.05); }
+  .card-cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .card-row { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+  .card-row strong { font-weight: 700; font-stretch: 87%; text-transform: uppercase; font-size: 1.05rem; line-height: 1.15; }
+  .price { color: var(--lima); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+
+  .kit { background: var(--lima); color: var(--bg); padding: 80px 0; border-radius: 32px 32px 0 0; }
+  .kit h2 { margin: 0; font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(5rem, 20vw, 16rem); line-height: 0.8; letter-spacing: -0.02em; }
+  .kit-row { display: grid; gap: 28px; margin-top: 40px; padding-top: 24px; border-top: 2px solid var(--bg); }
+  .kit-row p { margin: 0; max-width: 26rem; font-size: 1.05rem; }
+  .kit ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .kit li { display: flex; gap: 14px; font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: 1.6rem; }
+  .kit li span { opacity: 0.5; }
+  .kit-btn { justify-self: start; align-self: end; display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 999px; background: var(--bg); color: var(--lima); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; transition: transform 0.2s ease; }
+  .kit-btn:hover { transform: scale(1.04); }
+  @media (min-width: 900px) { .kit-row { grid-template-columns: 1.2fr 1fr auto; align-items: start; } }
+
+  .foot { padding-top: 48px; padding-bottom: 28px; }
+  .foot .big { margin: 0; font-weight: 900; font-stretch: 125%; font-size: clamp(4rem, 17vw, 16rem); line-height: 0.85; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1.5px var(--line); }
+  .foot-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>

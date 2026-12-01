@@ -1,0 +1,238 @@
+---
+// Propuesta B — Artesanal cálida: formas orgánicas, stickers, colores tierra.
+import { products, kit, KIT_CATS, CATEGORIES, fmt, img } from '../../lib/data.js';
+const featured = products.filter((p) => p.category !== 'combo').slice(0, 4);
+const cats = CATEGORIES.map((c) => ({ ...c, image: img(products.find((p) => p.category === c.id && p.image)?.image) })).filter((c) => c.image);
+const kitSample = KIT_CATS.map((c) => products.find((p) => p.category === c && p.inKit !== false && p.image)).filter(Boolean);
+const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.singular ?? id;
+const blobs = ['62% 38% 46% 54% / 55% 48% 52% 45%', '45% 55% 60% 40% / 50% 40% 60% 50%', '55% 45% 38% 62% / 42% 58% 42% 58%', '40% 60% 55% 45% / 60% 45% 55% 40%'];
+const leaf = '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>';
+---
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Propuesta B · Artesanal — JMates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" />
+</head>
+<body>
+  <header class="head wrap">
+    <a href="/" class="logo"><span class="dot">J</span>JMates</a>
+    <nav>
+      <a href="/catalogo">Tienda</a>
+      <a href="/arma-tu-kit">Armá tu kit</a>
+      <a href="/#envios">Envíos</a>
+    </nav>
+    <a href="/carrito" class="btn btn-sm">Carrito</a>
+  </header>
+
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <span class="tag">Hecho a pulmón en Mendoza</span>
+      <h1>
+        Mates y
+        <span class="under">momentos
+          <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 4, 120 22, 180 10 S 270 8, 296 14" /></svg>
+        </span>
+      </h1>
+      <p>Mates estilo uruguayo, bombillas y yerbas que elegimos una por una. Armá tu kit, pagá con Mercado Pago y te lo mandamos a todo el país.</p>
+      <div class="ctas">
+        <a href="/catalogo" class="btn">Ver la tienda</a>
+        <a href="/arma-tu-kit" class="btn btn-alt">Armá tu kit</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="blob-bg" aria-hidden="true"></div>
+      <img class="hero-img" src="/images/hero-mate.jpg" alt="Mate cebado listo para la ronda" width="453" height="453" />
+      <svg class="sticker" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="c" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+        <circle cx="60" cy="60" r="58" />
+        <text><textPath href="#c">ELEGIDO A MANO · MENDOZA · ELEGIDO A MANO · </textPath></text>
+        <g transform="translate(46 44) scale(1.2)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" set:html={leaf} />
+      </svg>
+      <a href="/arma-tu-kit" class="float-card">
+        <span class="thumbs">{kitSample.map((p) => <img src={img(p.image)} alt="" width="40" height="40" />)}</span>
+        <span><strong>Armá tu kit</strong><small>mate + bombilla + yerba</small></span>
+      </a>
+    </div>
+  </section>
+
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90, 480 0, 720 40 S 1200 80, 1440 30 V80 H0 Z" fill="#2f5e3b" /></svg>
+  <section class="cats">
+    <div class="wrap">
+      <h2>¿Qué estás buscando?</h2>
+      <div class="cat-row">
+        {cats.map((c, i) => (
+          <a href={`/catalogo?cat=${c.id}`} class="cat">
+            <span class="cat-img" style={`border-radius:${blobs[i % 4]}`}><img src={c.image} alt="" loading="lazy" width="300" height="300" /></span>
+            <span class="cat-name">{c.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <svg class="wave flip" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90, 480 0, 720 40 S 1200 80, 1440 30 V80 H0 Z" fill="#2f5e3b" /></svg>
+
+  <section class="products wrap">
+    <div class="sec-head">
+      <h2>Los más pedidos</h2>
+      <a href="/catalogo" class="link">Ver todo →</a>
+    </div>
+    <div class="grid">
+      {featured.map((p, i) => (
+        <article class="card">
+          <a href={`/producto/${p.id}`} class="card-img" style={`border-radius:${blobs[(i + 1) % 4]}`}>
+            <img src={img(p.image)} alt="" loading="lazy" width="400" height="400" />
+          </a>
+          <span class="price-tag">{fmt(p.price)}</span>
+          <p class="cat-small">{catLabel(p.category)}</p>
+          <h3><a href={`/producto/${p.id}`}>{p.name}</a></h3>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="kit">
+    <div class="wrap kit-inner">
+      <h2>Armá tu kit a tu gusto</h2>
+      <p>{kit.intro}</p>
+      <div class="equation">
+        {kitSample.map((p, i) => (
+          <>
+            {i > 0 && <span class="plus">+</span>}
+            <span class="eq">
+              <span class="eq-img" style={`border-radius:${blobs[i]}`}><img src={img(p.image)} alt="" loading="lazy" width="200" height="200" /></span>
+              <span>{catLabel(p.category)}</span>
+            </span>
+          </>
+        ))}
+      </div>
+      <a href="/arma-tu-kit" class="btn btn-light">¡Quiero armar el mío!</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <a href="/" class="logo light"><span class="dot">J</span>JMates</a>
+      <p>Mates y momentos · Mendoza, Argentina</p>
+      <a href="https://www.instagram.com/jmates_mdz" target="_blank" rel="noopener">@jmates_mdz</a>
+    </div>
+  </footer>
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --arena: #f4e8d4; --crema: #fff8ec; --terracota: #c25b2f; --terracota-d: #9e4521;
+    --verde: #2f5e3b; --mostaza: #e2a83a; --tinta: #2a1f17; --muted: #6f5d4e;
+    --display: 'Young Serif', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--arena); color: var(--tinta); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1.05; }
+  :focus-visible { outline: 3px solid var(--mostaza); outline-offset: 3px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  @media (min-width: 768px) { .wrap { padding: 0 36px; } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
+    border-radius: 999px; border: 2px solid var(--tinta); background: var(--terracota); color: var(--crema);
+    font-weight: 700; box-shadow: 4px 4px 0 var(--tinta); transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tinta); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+  .btn-alt { background: var(--crema); color: var(--tinta); }
+  .btn-light { background: var(--mostaza); color: var(--tinta); }
+  .btn-sm { min-height: 44px; padding: 0 18px; font-size: 0.9rem; box-shadow: 3px 3px 0 var(--tinta); }
+
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 20px; padding-bottom: 20px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.5rem; }
+  .dot { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50% 45% 55% 50%; background: var(--verde); color: var(--crema); font-size: 1.2rem; transform: rotate(-8deg); }
+  .logo.light { color: var(--crema); }
+  .logo.light .dot { background: var(--mostaza); color: var(--tinta); }
+  .head nav { display: none; gap: 8px; }
+  .head nav a { padding: 8px 16px; border-radius: 999px; font-weight: 500; transition: background-color 0.2s ease; }
+  .head nav a:hover { background: rgba(42, 31, 23, 0.08); }
+  @media (min-width: 860px) { .head nav { display: flex; } }
+
+  .hero { display: grid; gap: 40px; align-items: center; padding-top: 24px; padding-bottom: 72px; overflow-x: clip; /* la mancha girada sobresale en mobile */ }
+  .tag { display: inline-block; padding: 8px 16px; border-radius: 999px; background: var(--crema); border: 2px solid var(--tinta); font-weight: 700; font-size: 0.85rem; transform: rotate(-2deg); }
+  .hero h1 { font-size: clamp(3.2rem, 9vw, 6.4rem); margin: 24px 0 20px; color: var(--tinta); }
+  .under { position: relative; display: inline-block; color: var(--terracota); }
+  .under svg { position: absolute; left: 0; right: 0; bottom: -0.12em; width: 100%; height: 0.32em; }
+  .under path { fill: none; stroke: var(--mostaza); stroke-width: 7; stroke-linecap: round; }
+  .hero p { max-width: 30rem; color: var(--muted); font-size: 1.1rem; margin: 0; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+
+  .hero-art { position: relative; justify-self: center; width: min(100%, 460px); aspect-ratio: 1; }
+  .blob-bg { position: absolute; inset: -6%; background: var(--terracota); border-radius: 58% 42% 50% 50% / 45% 55% 45% 55%; transform: rotate(8deg); }
+  .hero-img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 45% 55% 52% 48% / 52% 46% 54% 48%; border: 4px solid var(--tinta); }
+  .sticker { position: absolute; top: -18px; right: -10px; width: 118px; color: var(--tinta); }
+  .sticker circle { fill: var(--mostaza); stroke: var(--tinta); stroke-width: 2.5; }
+  .sticker text { font: 700 10.5px var(--sans); letter-spacing: 1.6px; fill: var(--tinta); }
+  @media (prefers-reduced-motion: no-preference) { .sticker { animation: spin 22s linear infinite; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .float-card {
+    position: absolute; left: -12px; bottom: 8%; display: flex; align-items: center; gap: 12px;
+    padding: 10px 18px 10px 10px; border-radius: 18px; background: var(--crema); border: 2px solid var(--tinta);
+    box-shadow: 4px 4px 0 var(--tinta); transform: rotate(-3deg); transition: transform 0.2s ease;
+  }
+  .float-card:hover { transform: rotate(0deg) translateY(-3px); }
+  .float-card .thumbs { display: flex; }
+  .float-card .thumbs img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--crema); }
+  .float-card .thumbs img + img { margin-left: -12px; }
+  .float-card strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.1rem; }
+  .float-card small { color: var(--muted); }
+  @media (min-width: 900px) { .hero { grid-template-columns: 1.1fr 0.9fr; gap: 72px; padding-top: 48px; padding-bottom: 104px; } }
+
+  .wave { display: block; width: 100%; height: 60px; margin-bottom: -1px; }
+  .wave.flip { transform: scaleY(-1); margin-top: -1px; margin-bottom: 0; }
+  .cats { background: var(--verde); color: var(--crema); padding: 32px 0 48px; }
+  .cats h2 { font-size: clamp(2rem, 5vw, 3.2rem); text-align: center; margin-bottom: 40px; }
+  .cat-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 20px; }
+  .cat { display: grid; justify-items: center; gap: 14px; }
+  .cat-img { display: block; width: min(100%, 200px); aspect-ratio: 1; overflow: hidden; border: 3px solid var(--crema); transition: transform 0.3s ease; }
+  .cat-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cat:hover .cat-img { transform: rotate(-4deg) scale(1.04); }
+  .cat-name { font-family: var(--display); font-size: 1.4rem; }
+  @media (min-width: 860px) { .cat-row { grid-template-columns: repeat(4, 1fr); } }
+
+  .products { padding-top: 88px; padding-bottom: 96px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 40px; }
+  .sec-head h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+  .link { font-weight: 700; color: var(--terracota-d); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 20px; }
+  .card { position: relative; }
+  .card-img { display: block; aspect-ratio: 1; overflow: hidden; background: var(--crema); border: 3px solid var(--tinta); transition: border-radius 0.6s ease, transform 0.3s ease; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .card:hover .card-img { transform: rotate(2deg); }
+  .price-tag {
+    position: absolute; top: 10px; right: -6px; padding: 6px 12px; border-radius: 10px;
+    background: var(--mostaza); border: 2px solid var(--tinta); font-weight: 700; font-size: 0.9rem; transform: rotate(6deg);
+    font-variant-numeric: tabular-nums;
+  }
+  .cat-small { margin: 16px 0 2px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--terracota-d); }
+  .card h3 { font-size: 1.25rem; }
+  @media (min-width: 860px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 32px; } }
+
+  .kit { background: var(--terracota); color: var(--crema); padding: 96px 0; border-block: 3px solid var(--tinta); }
+  .kit-inner { display: grid; justify-items: center; text-align: center; gap: 20px; }
+  .kit h2 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+  .kit p { max-width: 34rem; margin: 0; color: rgba(255, 248, 236, 0.85); }
+  .equation { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 32px 0; flex-wrap: wrap; }
+  .eq { display: grid; justify-items: center; gap: 10px; font-weight: 700; }
+  .eq-img { display: block; width: clamp(88px, 22vw, 160px); aspect-ratio: 1; overflow: hidden; border: 3px solid var(--tinta); background: var(--crema); }
+  .eq-img img { width: 100%; height: 100%; object-fit: cover; }
+  .plus { font-family: var(--display); font-size: 2.6rem; color: var(--mostaza); margin-bottom: 30px; }
+
+  .foot { background: var(--verde); color: var(--crema); padding: 48px 0; }
+  .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .foot p { margin: 0; opacity: 0.8; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
